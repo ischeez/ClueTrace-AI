@@ -1,0 +1,3 @@
+ALTER TABLE "Company"
+ALTER COLUMN "domainAgeDays" DROP NOT NULL,
+ALTER COLUMN "domainAgeDays" DROP DEFAULT;

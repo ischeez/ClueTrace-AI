@@ -1,0 +1,10 @@
+{
+  "name": "ClueTrace Intelligence",
+  "short_name": "ClueTrace",
+  "description": "Проверка цифрового риска контрагентов",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#07100e",
+  "theme_color": "#07100e",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

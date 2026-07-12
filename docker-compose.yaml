@@ -1,0 +1,58 @@
+services:
+  database:
+    image: postgres:16-alpine
+    container_name: osint
+    restart: always
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: ischez
+      POSTGRES_PASSWORD: parol
+      POSTGRES_DB: name_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ischez -d name_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+    container_name: cluetrace-api
+    restart: unless-stopped
+    ports:
+      - "3011:3011"
+    environment:
+      NODE_ENV: production
+      PORT: 3011
+      DATABASE_URL: postgresql://ischez:parol@database:5432/name_db
+      CORS_ORIGIN: http://localhost:5173,http://127.0.0.1:5173
+      GEMINI_KEY: ${GEMINI_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash}
+      VIRUS_TOTAL_API_KEY: ${VIRUS_TOTAL_API_KEY:-}
+    depends_on:
+      database:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3011/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: /api
+    container_name: cluetrace-web
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
